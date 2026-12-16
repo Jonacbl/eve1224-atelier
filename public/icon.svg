@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="sky" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#223a5e"/>
+      <stop offset="60%" stop-color="#111d33"/>
+      <stop offset="100%" stop-color="#09101d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#f4b958" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f4b958" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4d2621"/>
+      <stop offset="50%" stop-color="#7c3e32"/>
+      <stop offset="100%" stop-color="#3f1e1a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe7a8"/>
+      <stop offset="100%" stop-color="#d6943a"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer badge -->
+  <rect width="256" height="256" rx="56" fill="#0b1320"/>
+  <!-- Glass dome -->
+  <circle cx="128" cy="116" r="88" fill="url(#sky)" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="128" cy="100" r="68" fill="url(#glow)"/>
+  <!-- Snow hill inside globe -->
+  <path d="M46 146 Q128 122 210 146 A88 88 0 0 1 46 146 Z" fill="#f3efe6"/>
+  <!-- Pine tree -->
+  <polygon points="128,54 96,104 160,104" fill="#2c6b53"/>
+  <polygon points="128,78 86,132 170,132" fill="#215441"/>
+  <polygon points="128,102 78,154 178,154" fill="#184032"/>
+  <!-- Tree lights -->
+  <circle cx="116" cy="96" r="4" fill="#ffd98e"/>
+  <circle cx="142" cy="106" r="4" fill="#e86f81"/>
+  <circle cx="106" cy="126" r="4" fill="#8ce0c5"/>
+  <circle cx="136" cy="128" r="4" fill="#ffd98e"/>
+  <circle cx="152" cy="144" r="4" fill="#e86f81"/>
+  <circle cx="104" cy="145" r="4" fill="#ffd98e"/>
+  <!-- Top star -->
+  <polygon points="128,36 132,46 143,46 134,53 137,63 128,57 119,63 122,53 113,46 124,46" fill="#ffe599"/>
+  <!-- Falling snow -->
+  <circle cx="76" cy="84" r="3" fill="#ffffff" opacity="0.85"/>
+  <circle cx="176" cy="78" r="2.5" fill="#ffffff" opacity="0.75"/>
+  <circle cx="164" cy="116" r="2.2" fill="#ffffff" opacity="0.8"/>
+  <circle cx="88" cy="118" r="2.5" fill="#ffffff" opacity="0.7"/>
+  <!-- Glass highlight -->
+  <path d="M68 78 A72 72 0 0 1 112 46" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+  <!-- Wooden base -->
+  <path d="M64 190 L192 190 L204 222 Q128 234 52 222 Z" fill="url(#base)" stroke="url(#gold)" stroke-width="3"/>
+  <text x="128" y="213" text-anchor="middle" fill="#ffe4a3" font-family="Georgia, serif" font-size="22" font-weight="bold" letter-spacing="2">12·24</text>
+</svg>
