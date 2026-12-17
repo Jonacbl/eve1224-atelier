@@ -115,7 +115,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 }) => {
   const vizCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [vizMode, setVizMode] = useState<'vinyl' | 'aurora' | 'snowglobe'>('vinyl');
+  const [vizMode, setVizMode] = useState<'vinyl' | 'crystalBars' | 'mirrorBars'>('vinyl');
   const vizModeRef = useRef(vizMode);
   const isPlayingRef = useRef(false);
 
@@ -228,17 +228,17 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         drawBackRibbon(h * 0.5, 7 + mid * 20, 'rgba(114, 214, 182, 0.3)', -1.5);
         drawBackRibbon(h * 0.5, 6 + high * 18, 'rgba(224, 99, 119, 0.26)', 1.9);
 
-        const cx = w * 0.48;
-        const cy = h * 0.5;
-        const discR = Math.min(w, h) * 0.39;
+        const cx = w * 0.46;
+        const cy = h * 0.53;
+        const discR = Math.min(w, h) * 0.43;
 
         // Expanding soft acoustic halo rings when music plays
         for (let rIdx = 0; rIdx < 3; rIdx++) {
           const pulse = ((phase * 0.45 + rIdx * 0.33) % 1);
-          const haloR = discR + 4 + pulse * (28 + energy * 38);
+          const haloR = discR + 4 + pulse * (24 + energy * 34);
           const alpha = (1 - pulse) * (playing ? 0.34 + energy * 0.3 : 0.1);
           ctx.strokeStyle = rIdx % 2 === 0 ? `rgba(255, 224, 150, ${alpha})` : `rgba(126, 230, 196, ${alpha})`;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
           ctx.stroke();
@@ -248,26 +248,26 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         ctx.save();
         ctx.translate(cx, cy);
         ctx.beginPath();
-        ctx.arc(0, 0, discR + 4, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(244, 185, 88, 0.22)';
+        ctx.arc(0, 0, discR + 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 185, 88, 0.24)';
         ctx.fill();
 
         // Spinning Vinyl Disc
         ctx.rotate(vinylAngle);
-        const discGrad = ctx.createRadialGradient(0, 0, discR * 0.25, 0, 0, discR);
-        discGrad.addColorStop(0, '#141a26');
-        discGrad.addColorStop(0.55, '#0b0f18');
-        discGrad.addColorStop(0.88, '#172030');
-        discGrad.addColorStop(1, '#090d16');
+        const discGrad = ctx.createRadialGradient(0, 0, discR * 0.22, 0, 0, discR);
+        discGrad.addColorStop(0, '#161d2b');
+        discGrad.addColorStop(0.55, '#0a0e17');
+        discGrad.addColorStop(0.88, '#1a2436');
+        discGrad.addColorStop(1, '#080c14');
         ctx.fillStyle = discGrad;
         ctx.beginPath();
         ctx.arc(0, 0, discR, 0, Math.PI * 2);
         ctx.fill();
 
         // Fine concentric vinyl grooves
-        ctx.strokeStyle = 'rgba(255, 240, 210, 0.08)';
+        ctx.strokeStyle = 'rgba(255, 240, 210, 0.085)';
         ctx.lineWidth = 1;
-        for (let gr = discR * 0.46; gr < discR * 0.94; gr += 5.5) {
+        for (let gr = discR * 0.44; gr < discR * 0.95; gr += 6.2) {
           ctx.beginPath();
           ctx.arc(0, 0, gr, 0, Math.PI * 2);
           ctx.stroke();
@@ -278,8 +278,8 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         ctx.globalCompositeOperation = 'screen';
         const sheen = ctx.createLinearGradient(-discR, -discR, discR, discR);
         sheen.addColorStop(0.28, 'rgba(255,255,255,0)');
-        sheen.addColorStop(0.46, 'rgba(255,232,175,0.16)');
-        sheen.addColorStop(0.54, 'rgba(130,224,200,0.12)');
+        sheen.addColorStop(0.46, 'rgba(255,232,175,0.18)');
+        sheen.addColorStop(0.54, 'rgba(130,224,200,0.13)');
         sheen.addColorStop(0.72, 'rgba(255,255,255,0)');
         ctx.fillStyle = sheen;
         ctx.beginPath();
@@ -288,155 +288,159 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         ctx.restore();
 
         // Crimson-Gold 12·24 Center Label
-        const labelR = discR * 0.38;
+        const labelR = discR * 0.37;
         const labelGrad = ctx.createLinearGradient(-labelR, -labelR, labelR, labelR);
-        labelGrad.addColorStop(0, '#c9485b');
+        labelGrad.addColorStop(0, '#cf4b60');
         labelGrad.addColorStop(1, '#7c2538');
         ctx.fillStyle = labelGrad;
         ctx.beginPath();
         ctx.arc(0, 0, labelR, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#ffe29a';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        ctx.fillStyle = '#ffe9b0';
-        ctx.font = 'bold 11px Georgia, serif';
+        // Inner thin decorative gold ring on label
+        ctx.strokeStyle = 'rgba(255, 232, 175, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, labelR * 0.82, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffebb5';
+        ctx.font = 'bold 16px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText('EVE', 0, -6);
-        ctx.font = '600 9.5px Consolas, monospace';
-        ctx.fillText('12·24', 0, 14);
+        ctx.fillText('EVE', 0, -10);
+        ctx.font = '600 13px Consolas, monospace';
+        ctx.fillText('12·24', 0, 21);
 
         // Spindle hole
         ctx.fillStyle = '#090e18';
         ctx.beginPath();
-        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 228, 160, 0.6)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
         ctx.restore();
 
         // Brass Tonearm on right side
-        const pivotX = cx + discR + 46;
-        const pivotY = cy - discR * 0.62;
+        const pivotX = cx + discR + 54;
+        const pivotY = cy - discR * 0.56;
         ctx.save();
         ctx.translate(pivotX, pivotY);
         ctx.fillStyle = '#382a1e';
         ctx.strokeStyle = '#f4b958';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.rotate(armAngle);
-        ctx.strokeStyle = '#e8c47a';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ecc982';
+        ctx.lineWidth = 3.8;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-14, discR * 0.85);
-        ctx.lineTo(-34, discR * 1.1);
+        ctx.lineTo(-16, discR * 0.82);
+        ctx.lineTo(-42, discR * 1.08);
         ctx.stroke();
 
         // Cartridge head
         ctx.fillStyle = '#f4b958';
         ctx.beginPath();
-        ctx.roundRect(-41, discR * 1.05, 13, 8, 3);
+        ctx.roundRect(-52, discR * 1.03, 17, 10, 3.5);
         ctx.fill();
         ctx.restore();
-      } else if (mode === 'aurora') {
-        // === MODE 2: SILKY FLOWING AURORA SOUNDWAVE RIBBONS ===
-        const waves = [
-          { color: 'rgba(110, 232, 192, 0.72)', fill: 'rgba(82, 206, 168, 0.14)', y: 0.56, freqMul: 1.0, speed: 1.1, amp: 24 + bass * 42 },
-          { color: 'rgba(255, 224, 146, 0.82)', fill: 'rgba(244, 185, 88, 0.16)', y: 0.52, freqMul: 1.5, speed: -1.4, amp: 20 + mid * 44 },
-          { color: 'rgba(240, 128, 152, 0.68)', fill: 'rgba(224, 99, 119, 0.13)', y: 0.58, freqMul: 2.1, speed: 1.8, amp: 16 + high * 46 },
-        ];
+      } else if (mode === 'crystalBars') {
+        // === MODE 2: HI-FI FROST CRYSTAL SEGMENTED EQUALIZER BARS ===
+        const barCount = 28;
+        const padX = 28;
+        const gapX = 6;
+        const barW = (w - padX * 2 - gapX * (barCount - 1)) / barCount;
+        const baseY = h * 0.78;
+        const maxH = h * 0.58;
+        const segH = 6;
+        const segGap = 3;
+        const segStep = segH + segGap;
 
-        waves.forEach((wv, idx) => {
-          ctx.save();
+        // Subtle glass horizon reflection line
+        ctx.strokeStyle = 'rgba(130, 210, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, baseY + 3);
+        ctx.lineTo(w - padX, baseY + 3);
+        ctx.stroke();
+
+        for (let i = 0; i < barCount; i++) {
+          const bin = Math.min(freq.length - 1, Math.floor((i / barCount) * 44) + 1);
+          const raw = freq[bin] / 255;
+          const idle = 0.08 + 0.06 * Math.sin(phase * 1.6 + i * 0.35);
+          const val = Math.max(idle, raw);
+          const totalH = val * maxH;
+          const segments = Math.max(1, Math.floor(totalH / segStep));
+          const x = padX + i * (barW + gapX);
+
+          for (let s = 0; s < segments; s++) {
+            const frac = s / Math.max(1, Math.floor(maxH / segStep));
+            const y = baseY - (s + 1) * segStep + segGap;
+            // Cool winter ice-crystal palette (teal -> sapphire -> ice cyan)
+            const hue = 172 + frac * 34; // 172 (mint teal) -> 206 (ice cyan-blue)
+            const light = 46 + frac * 30;
+            ctx.fillStyle = `hsla(${hue}, 82%, ${light}%, 0.92)`;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, segH, 2.5);
+            ctx.fill();
+          }
+
+          // Soft mirror reflection below baseline
+          const reflH = Math.min(34, totalH * 0.26);
+          const reflGrad = ctx.createLinearGradient(0, baseY + 5, 0, baseY + 5 + reflH);
+          reflGrad.addColorStop(0, 'rgba(92, 198, 255, 0.22)');
+          reflGrad.addColorStop(1, 'rgba(92, 198, 255, 0)');
+          ctx.fillStyle = reflGrad;
           ctx.beginPath();
-          const pts: { x: number; y: number }[] = [];
-          const count = 56;
-          for (let i = 0; i <= count; i++) {
-            const norm = i / count;
-            const x = norm * w;
-            const bin = Math.min(freq.length - 1, Math.floor(Math.abs(norm - 0.5) * 58) + idx * 4);
-            const fftVal = (freq[bin] / 255) * 34;
-            const taper = Math.pow(Math.sin(norm * Math.PI), 1.25);
-            const y =
-              h * wv.y -
-              (Math.sin(norm * Math.PI * 3.5 * wv.freqMul + phase * wv.speed) * wv.amp +
-                Math.cos(norm * Math.PI * 6 - phase * 0.9) * (wv.amp * 0.35) +
-                fftVal) *
-                taper;
-            pts.push({ x, y });
-          }
-
-          ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length - 1; i++) {
-            const xc = (pts[i].x + pts[i + 1].x) * 0.5;
-            const yc = (pts[i].y + pts[i + 1].y) * 0.5;
-            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
-          }
-          ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-
-          ctx.strokeStyle = wv.color;
-          ctx.lineWidth = 2.4;
-          ctx.shadowColor = wv.color;
-          ctx.shadowBlur = 16;
-          ctx.stroke();
-
-          // Translucent aurora veil drop
-          ctx.lineTo(w, h);
-          ctx.lineTo(0, h);
-          ctx.closePath();
-          const vg = ctx.createLinearGradient(0, h * 0.22, 0, h);
-          vg.addColorStop(0, wv.fill);
-          vg.addColorStop(1, 'rgba(6, 12, 24, 0)');
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = vg;
-          ctx.fill();
-          ctx.restore();
-        });
-      } else {
-        // === MODE 3: SNOWGLOBE CELESTIAL ORBITAL HALO ===
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const baseR = Math.min(w, h) * 0.27;
-
-        // Smooth polar ice-crystal bloom
-        ctx.save();
-        ctx.translate(cx, cy);
-        for (let layer = 0; layer < 2; layer++) {
-          ctx.beginPath();
-          const steps = 96;
-          for (let i = 0; i <= steps; i++) {
-            const angle = (i / steps) * Math.PI * 2 + phase * (layer === 0 ? 0.35 : -0.25);
-            const bin = (i % 32) * 2;
-            const amp = (freq[bin] / 255) * (layer === 0 ? 28 : 20);
-            const petals = Math.sin(angle * 6) * (6 + energy * 10);
-            const r = baseR + (layer === 0 ? 8 : -5) + petals + amp;
-            const px = Math.cos(angle) * r;
-            const py = Math.sin(angle) * r;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          const col = layer === 0 ? 'rgba(255, 228, 158, 0.85)' : 'rgba(126, 230, 196, 0.72)';
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2;
-          ctx.shadowColor = col;
-          ctx.shadowBlur = 16;
-          ctx.stroke();
-          ctx.fillStyle = layer === 0 ? 'rgba(244, 185, 88, 0.08)' : 'rgba(76, 163, 130, 0.07)';
+          ctx.roundRect(x, baseY + 5, barW, reflH, 2.5);
           ctx.fill();
         }
+      } else {
+        // === MODE 3: AURORA SYMMETRIC CENTER-MIRRORED WAVEFORM BARS ===
+        const barCount = 46;
+        const padX = 26;
+        const gapX = 5;
+        const barW = (w - padX * 2 - gapX * (barCount - 1)) / barCount;
+        const midY = h * 0.54;
+        const maxHalfH = h * 0.34;
 
-        // Inner golden snowglobe star emblem
-        ctx.fillStyle = '#ffe7a3';
-        ctx.font = '600 13px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('✦ 12·24 ✦', 0, 5);
-        ctx.restore();
+        // Subtle center axis glow
+        ctx.strokeStyle = 'rgba(126, 230, 196, 0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(w - padX, midY);
+        ctx.stroke();
+
+        for (let i = 0; i < barCount; i++) {
+          const distFromCenter = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
+          const bin = Math.min(freq.length - 1, Math.floor(distFromCenter * 42) + 1);
+          const raw = freq[bin] / 255;
+          const idle = (0.09 + 0.06 * Math.cos(phase * 1.5 - i * 0.26)) * (1 - distFromCenter * 0.45);
+          const val = Math.max(idle, raw);
+          const halfH = Math.max(4, val * maxHalfH);
+          const x = padX + i * (barW + gapX);
+
+          // Cool aurora teal -> starlight blue -> frost lavender gradient
+          const grad = ctx.createLinearGradient(0, midY - halfH, 0, midY + halfH);
+          grad.addColorStop(0, '#8ef5d4');
+          grad.addColorStop(0.5, '#6cb8ff');
+          grad.addColorStop(1, '#b69eff');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x, midY - halfH, barW, halfH * 2, barW * 0.5);
+          ctx.fill();
+        }
       }
 
       animId = requestAnimationFrame(draw);
@@ -481,10 +485,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
             <canvas
               ref={vizCanvasRef}
               width={680}
-              height={200}
+              height={280}
               style={{
                 width: '100%',
-                height: 192,
+                height: 268,
                 display: 'block',
                 borderRadius: 14,
                 border: '1px solid var(--border-warm)',
@@ -508,8 +512,8 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
               {(
                 [
                   { id: 'vinyl', label: '💿 黑胶唱盘' },
-                  { id: 'aurora', label: '🌌 极光丝带' },
-                  { id: 'snowglobe', label: '❄️ 雪球星环' },
+                  { id: 'crystalBars', label: '📊 冰晶频谱柱' },
+                  { id: 'mirrorBars', label: '🎚️ 极光对称柱' },
                 ] as const
               ).map((m) => (
                 <button
