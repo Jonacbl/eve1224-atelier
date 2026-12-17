@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Disc3,
   FolderOpen,
@@ -115,8 +115,21 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 }) => {
   const vizCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [vizMode, setVizMode] = useState<'vinyl' | 'aurora' | 'snowglobe'>('vinyl');
+  const vizModeRef = useRef(vizMode);
+  const isPlayingRef = useRef(false);
 
-  // Real-Time Snowglobe & Aurora Spectrum Audio Visualizer
+  const isMusicActive = activeSource === 'local' ? localPlaying : builtinPlaying;
+
+  useEffect(() => {
+    vizModeRef.current = vizMode;
+  }, [vizMode]);
+
+  useEffect(() => {
+    isPlayingRef.current = isMusicActive;
+  }, [isMusicActive]);
+
+  // Real-Time Winter Audio Visualizer (Vinyl Turntable / Aurora Ribbons / Snowglobe Halo)
   useEffect(() => {
     const canvas = vizCanvasRef.current;
     if (!canvas) return;
@@ -125,64 +138,306 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 
     let animId = 0;
     let phase = 0;
+    let vinylAngle = 0;
+    let armAngle = -0.34; // resting position
+
+    const motes = Array.from({ length: 32 }, (_, i) => ({
+      x: ((i * 173) % 100) / 100,
+      y: ((i * 293) % 100) / 100,
+      r: 0.9 + (i % 3) * 0.65,
+      speed: 0.0005 + (i % 4) * 0.00028,
+      phase: i * 0.8,
+    }));
 
     const draw = () => {
-      phase += 0.025;
+      phase += 0.02;
       const w = canvas.width;
       const h = canvas.height;
       const freq = soundEngine.getFrequencyData();
+      const playing = isPlayingRef.current;
+      const mode = vizModeRef.current;
+
+      // Band energy helpers
+      let bass = 0;
+      let mid = 0;
+      let high = 0;
+      for (let i = 0; i < 10; i++) bass += freq[i] / 255;
+      for (let i = 10; i < 32; i++) mid += freq[i] / 255;
+      for (let i = 32; i < 64; i++) high += freq[i] / 255;
+      bass /= 10;
+      mid /= 22;
+      high /= 32;
+      const energy = bass * 0.45 + mid * 0.35 + high * 0.2;
 
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle snowglobe radial glow
-      const bg = ctx.createRadialGradient(w / 2, h * 0.55, 10, w / 2, h * 0.55, w * 0.48);
-      bg.addColorStop(0, 'rgba(244, 185, 88, 0.14)');
-      bg.addColorStop(0.55, 'rgba(76, 163, 130, 0.08)');
-      bg.addColorStop(1, 'rgba(8, 16, 30, 0.1)');
+      // Velvet winter night backdrop
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 14, w * 0.5, h * 0.5, w * 0.58);
+      bg.addColorStop(0, `rgba(28, 48, 78, ${0.55 + energy * 0.25})`);
+      bg.addColorStop(0.55, 'rgba(12, 23, 42, 0.72)');
+      bg.addColorStop(1, 'rgba(6, 12, 24, 0.92)');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Symmetric Aurora Bar Spectrum
-      const bars = 44;
-      const barWidth = (w - 48) / bars;
-      const midY = h * 0.64;
-
-      for (let i = 0; i < bars; i++) {
-        const mirrorIdx = Math.abs(i - bars / 2);
-        const bin = Math.min(freq.length - 1, Math.floor(mirrorIdx * 1.9));
-        const raw = freq[bin] / 255;
-        // Gentle idle breathing wave when quiet
-        const idle = 0.08 + Math.sin(phase * 1.5 + i * 0.28) * 0.035;
-        const val = Math.max(idle, raw);
-        const barH = val * (h * 0.54);
-
-        const x = 24 + i * barWidth;
-        const grad = ctx.createLinearGradient(0, midY - barH, 0, midY + barH * 0.35);
-        grad.addColorStop(0, '#ffe6a3');
-        grad.addColorStop(0.45, i % 3 === 0 ? '#e06377' : '#f4b958');
-        grad.addColorStop(1, 'rgba(76, 163, 130, 0.25)');
-
-        ctx.fillStyle = grad;
+      // Gentle drifting winter starlight motes
+      for (const m of motes) {
+        m.y -= m.speed * (1 + energy * 2.4);
+        if (m.y < -0.04) m.y = 1.04;
+        const mx = m.x * w + Math.sin(phase + m.phase) * 8;
+        const my = m.y * h;
+        const a = 0.22 + 0.35 * Math.abs(Math.sin(phase * 1.4 + m.phase));
+        ctx.fillStyle = `rgba(255, 236, 186, ${a})`;
         ctx.beginPath();
-        ctx.roundRect(x + 2, midY - barH, Math.max(3, barWidth - 4), barH + barH * 0.28, 4);
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
         ctx.fill();
-
-        // Sparkle tip
-        if (raw > 0.28) {
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(x + barWidth / 2, midY - barH - 5, 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
 
-      // Baseline horizon glow
-      ctx.strokeStyle = 'rgba(244, 185, 88, 0.28)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(20, midY);
-      ctx.lineTo(w - 20, midY);
-      ctx.stroke();
+      if (mode === 'vinyl') {
+        // === MODE 1: COZY MIDNIGHT VINYL TURNTABLE + FLOWING WAVE ===
+        if (playing) {
+          vinylAngle += 0.016 + energy * 0.012;
+        }
+        const targetArm = playing ? 0.06 : -0.32;
+        armAngle += (targetArm - armAngle) * 0.07;
+
+        // Subtle silk soundwave ribbon behind the turntable
+        const drawBackRibbon = (offsetY: number, amp: number, color: string, speed: number) => {
+          ctx.save();
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 12) {
+            const norm = x / w;
+            const bin = Math.min(freq.length - 1, Math.floor(Math.abs(norm - 0.5) * 60));
+            const fv = (freq[bin] / 255) * 28;
+            const envelope = Math.sin(norm * Math.PI);
+            const y =
+              offsetY +
+              (Math.sin(norm * 7 + phase * speed) * amp + Math.cos(norm * 13 - phase * 0.8) * (amp * 0.45) + fv) *
+                envelope;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawBackRibbon(h * 0.5, 9 + bass * 22, 'rgba(244, 185, 88, 0.36)', 1.2);
+        drawBackRibbon(h * 0.5, 7 + mid * 20, 'rgba(114, 214, 182, 0.3)', -1.5);
+        drawBackRibbon(h * 0.5, 6 + high * 18, 'rgba(224, 99, 119, 0.26)', 1.9);
+
+        const cx = w * 0.48;
+        const cy = h * 0.5;
+        const discR = Math.min(w, h) * 0.39;
+
+        // Expanding soft acoustic halo rings when music plays
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const pulse = ((phase * 0.45 + rIdx * 0.33) % 1);
+          const haloR = discR + 4 + pulse * (28 + energy * 38);
+          const alpha = (1 - pulse) * (playing ? 0.34 + energy * 0.3 : 0.1);
+          ctx.strokeStyle = rIdx % 2 === 0 ? `rgba(255, 224, 150, ${alpha})` : `rgba(126, 230, 196, ${alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Vinyl shadow & warm gold platter rim
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.arc(0, 0, discR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 185, 88, 0.22)';
+        ctx.fill();
+
+        // Spinning Vinyl Disc
+        ctx.rotate(vinylAngle);
+        const discGrad = ctx.createRadialGradient(0, 0, discR * 0.25, 0, 0, discR);
+        discGrad.addColorStop(0, '#141a26');
+        discGrad.addColorStop(0.55, '#0b0f18');
+        discGrad.addColorStop(0.88, '#172030');
+        discGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, discR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fine concentric vinyl grooves
+        ctx.strokeStyle = 'rgba(255, 240, 210, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gr = discR * 0.46; gr < discR * 0.94; gr += 5.5) {
+          ctx.beginPath();
+          ctx.arc(0, 0, gr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Specular diagonal vinyl sheen
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const sheen = ctx.createLinearGradient(-discR, -discR, discR, discR);
+        sheen.addColorStop(0.28, 'rgba(255,255,255,0)');
+        sheen.addColorStop(0.46, 'rgba(255,232,175,0.16)');
+        sheen.addColorStop(0.54, 'rgba(130,224,200,0.12)');
+        sheen.addColorStop(0.72, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sheen;
+        ctx.beginPath();
+        ctx.arc(0, 0, discR - 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crimson-Gold 12·24 Center Label
+        const labelR = discR * 0.38;
+        const labelGrad = ctx.createLinearGradient(-labelR, -labelR, labelR, labelR);
+        labelGrad.addColorStop(0, '#c9485b');
+        labelGrad.addColorStop(1, '#7c2538');
+        ctx.fillStyle = labelGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, labelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe29a';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffe9b0';
+        ctx.font = 'bold 11px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('EVE', 0, -6);
+        ctx.font = '600 9.5px Consolas, monospace';
+        ctx.fillText('12·24', 0, 14);
+
+        // Spindle hole
+        ctx.fillStyle = '#090e18';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Brass Tonearm on right side
+        const pivotX = cx + discR + 46;
+        const pivotY = cy - discR * 0.62;
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.fillStyle = '#382a1e';
+        ctx.strokeStyle = '#f4b958';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.rotate(armAngle);
+        ctx.strokeStyle = '#e8c47a';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-14, discR * 0.85);
+        ctx.lineTo(-34, discR * 1.1);
+        ctx.stroke();
+
+        // Cartridge head
+        ctx.fillStyle = '#f4b958';
+        ctx.beginPath();
+        ctx.roundRect(-41, discR * 1.05, 13, 8, 3);
+        ctx.fill();
+        ctx.restore();
+      } else if (mode === 'aurora') {
+        // === MODE 2: SILKY FLOWING AURORA SOUNDWAVE RIBBONS ===
+        const waves = [
+          { color: 'rgba(110, 232, 192, 0.72)', fill: 'rgba(82, 206, 168, 0.14)', y: 0.56, freqMul: 1.0, speed: 1.1, amp: 24 + bass * 42 },
+          { color: 'rgba(255, 224, 146, 0.82)', fill: 'rgba(244, 185, 88, 0.16)', y: 0.52, freqMul: 1.5, speed: -1.4, amp: 20 + mid * 44 },
+          { color: 'rgba(240, 128, 152, 0.68)', fill: 'rgba(224, 99, 119, 0.13)', y: 0.58, freqMul: 2.1, speed: 1.8, amp: 16 + high * 46 },
+        ];
+
+        waves.forEach((wv, idx) => {
+          ctx.save();
+          ctx.beginPath();
+          const pts: { x: number; y: number }[] = [];
+          const count = 56;
+          for (let i = 0; i <= count; i++) {
+            const norm = i / count;
+            const x = norm * w;
+            const bin = Math.min(freq.length - 1, Math.floor(Math.abs(norm - 0.5) * 58) + idx * 4);
+            const fftVal = (freq[bin] / 255) * 34;
+            const taper = Math.pow(Math.sin(norm * Math.PI), 1.25);
+            const y =
+              h * wv.y -
+              (Math.sin(norm * Math.PI * 3.5 * wv.freqMul + phase * wv.speed) * wv.amp +
+                Math.cos(norm * Math.PI * 6 - phase * 0.9) * (wv.amp * 0.35) +
+                fftVal) *
+                taper;
+            pts.push({ x, y });
+          }
+
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+            const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+          }
+          ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+
+          ctx.strokeStyle = wv.color;
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = wv.color;
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+
+          // Translucent aurora veil drop
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          const vg = ctx.createLinearGradient(0, h * 0.22, 0, h);
+          vg.addColorStop(0, wv.fill);
+          vg.addColorStop(1, 'rgba(6, 12, 24, 0)');
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = vg;
+          ctx.fill();
+          ctx.restore();
+        });
+      } else {
+        // === MODE 3: SNOWGLOBE CELESTIAL ORBITAL HALO ===
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const baseR = Math.min(w, h) * 0.27;
+
+        // Smooth polar ice-crystal bloom
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let layer = 0; layer < 2; layer++) {
+          ctx.beginPath();
+          const steps = 96;
+          for (let i = 0; i <= steps; i++) {
+            const angle = (i / steps) * Math.PI * 2 + phase * (layer === 0 ? 0.35 : -0.25);
+            const bin = (i % 32) * 2;
+            const amp = (freq[bin] / 255) * (layer === 0 ? 28 : 20);
+            const petals = Math.sin(angle * 6) * (6 + energy * 10);
+            const r = baseR + (layer === 0 ? 8 : -5) + petals + amp;
+            const px = Math.cos(angle) * r;
+            const py = Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          const col = layer === 0 ? 'rgba(255, 228, 158, 0.85)' : 'rgba(126, 230, 196, 0.72)';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+          ctx.fillStyle = layer === 0 ? 'rgba(244, 185, 88, 0.08)' : 'rgba(76, 163, 130, 0.07)';
+          ctx.fill();
+        }
+
+        // Inner golden snowglobe star emblem
+        ctx.fillStyle = '#ffe7a3';
+        ctx.font = '600 13px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦ 12·24 ✦', 0, 5);
+        ctx.restore();
+      }
 
       animId = requestAnimationFrame(draw);
     };
@@ -222,18 +477,59 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
             </div>
           </div>
 
-          <canvas
-            ref={vizCanvasRef}
-            width={680}
-            height={165}
-            style={{
-              width: '100%',
-              height: 155,
-              borderRadius: 14,
-              border: '1px solid var(--border-soft)',
-              background: 'rgba(6, 12, 24, 0.55)',
-            }}
-          />
+          <div style={{ position: 'relative' }}>
+            <canvas
+              ref={vizCanvasRef}
+              width={680}
+              height={200}
+              style={{
+                width: '100%',
+                height: 192,
+                display: 'block',
+                borderRadius: 14,
+                border: '1px solid var(--border-warm)',
+                background: 'rgba(6, 12, 24, 0.65)',
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                display: 'flex',
+                gap: 5,
+                background: 'rgba(8, 16, 30, 0.72)',
+                padding: 4,
+                borderRadius: 999,
+                border: '1px solid var(--border-soft)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              {(
+                [
+                  { id: 'vinyl', label: '💿 黑胶唱盘' },
+                  { id: 'aurora', label: '🌌 极光丝带' },
+                  { id: 'snowglobe', label: '❄️ 雪球星环' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  className="btn btn-sm"
+                  onClick={() => setVizMode(m.id)}
+                  style={{
+                    padding: '3px 9px',
+                    fontSize: 11.5,
+                    borderRadius: 999,
+                    background: vizMode === m.id ? 'var(--gold-dim)' : 'transparent',
+                    borderColor: vizMode === m.id ? 'var(--border-bright)' : 'transparent',
+                    color: vizMode === m.id ? 'var(--gold-light)' : 'var(--text-muted)',
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Local Audio File Player Deck */}
           <div
